@@ -1,0 +1,45 @@
+[
+  {
+    "id": "team1",
+    "name": "Team Alpha",
+    "color": "#3B82F6",
+    "leaderName": "John Doe",
+    "leaderPhoto": "/team-leaders/alpha.jpg"
+  },
+  {
+    "id": "team2",
+    "name": "Team Beta",
+    "color": "#10B981",
+    "leaderName": "Jane Smith",
+    "leaderPhoto": "/team-leaders/beta.jpg"
+  },
+  {
+    "id": "team3",
+    "name": "Team Gamma",
+    "color": "#F59E0B",
+    "leaderName": "Mike Johnson",
+    "leaderPhoto": "/team-leaders/gamma.jpg"
+  },
+  {
+    "id": "team4",
+    "name": "Team Delta",
+    "color": "#EF4444",
+    "leaderName": "Sarah Williams",
+    "leaderPhoto": "/team-leaders/delta.jpg"
+  },
+  {
+    "id": "team5",
+    "name": "Team Epsilon",
+    "color": "#8B5CF6",
+    "leaderName": "David Brown",
+    "leaderPhoto": "/team-leaders/epsilon.jpg"
+  },
+  {
+    "id": "team6",
+    "name": "Team Zeta",
+    "color": "#EC4899",
+    "leaderName": "Emily Davis",
+    "leaderPhoto": "/team-leaders/zeta.jpg"
+  }
+]
+
