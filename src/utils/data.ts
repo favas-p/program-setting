@@ -69,6 +69,37 @@ export async function getTeams() {
   return readJsonFile<any[]>('teams.json');
 }
 
+export async function saveTeams(teams: any[]) {
+  return writeJsonFile('teams.json', teams);
+}
+
+// Registration Schedule
+export async function getRegistrationSchedule() {
+  return readJsonFile<any>('registrationSchedule.json');
+}
+
+export async function saveRegistrationSchedule(schedule: any) {
+  return writeJsonFile('registrationSchedule.json', schedule);
+}
+
+// Program Registrations
+export async function getProgramRegistrations() {
+  return readJsonFile<any[]>('programRegistrations.json');
+}
+
+export async function saveProgramRegistrations(registrations: any[]) {
+  return writeJsonFile('programRegistrations.json', registrations);
+}
+
+// Replacement Requests
+export async function getReplacementRequests() {
+  return readJsonFile<any[]>('replacementRequests.json');
+}
+
+export async function saveReplacementRequests(requests: any[]) {
+  return writeJsonFile('replacementRequests.json', requests);
+}
+
 // Config
 export async function getConfig() {
   return readJsonFile<any>('config.json');

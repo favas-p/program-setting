@@ -1,16 +1,31 @@
 'use client'
 
-import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { logout } from '@/app/actions/auth'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
-import { ProgramManagement } from '@/components/admin/program-management'
-import { StudentManagement } from '@/components/admin/student-management'
-import { JuryManagement } from '@/components/admin/jury-management'
-import { JuryAssignment } from '@/components/admin/jury-assignment'
-import { ResultEntry } from '@/components/admin/result-entry'
-import { ResultApproval } from '@/components/admin/result-approval'
+import {
+  LayoutDashboard,
+  Layers,
+  Users2,
+  ShieldCheck,
+  CalendarClock,
+  Repeat2,
+  UploadCloud,
+  ClipboardCheck,
+  FileDown
+} from 'lucide-react'
+
+const quickLinks = [
+  { title: 'Program Management', description: 'Create and organize events', href: '/admin/program-management', icon: Layers },
+  { title: 'Student Management', description: 'Maintain student roster', href: '/admin/student-management', icon: Users2 },
+  { title: 'Team Portal Control', description: 'Manage teams & access', href: '/admin/team-portal-control', icon: ShieldCheck },
+  { title: 'Registration Schedule', description: 'Control team registration window', href: '/admin/program-registration-schedule', icon: CalendarClock },
+  { title: 'Replacement Requests', description: 'Approve team replacements', href: '/admin/replacement-requests', icon: Repeat2 },
+  { title: 'Team Export', description: 'Download registration data', href: '/admin/team-registrations-export', icon: FileDown },
+  { title: 'Program Import', description: 'Bulk import via CSV', href: '/admin/import-programs', icon: UploadCloud },
+  { title: 'Result Approvals', description: 'Approve submitted results', href: '/admin/result-approvals', icon: ClipboardCheck }
+]
 
 export function AdminDashboard() {
   const router = useRouter()
@@ -22,53 +37,49 @@ export function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="border-b bg-white shadow-sm">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold">Admin Dashboard</h1>
-            <Button onClick={handleLogout} variant="outline">
-              Logout
-            </Button>
+    <div className="space-y-8">
+      <div className="rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-900 to-purple-900 p-6 text-white shadow-lg">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+          <div>
+            <p className="text-sm uppercase tracking-widest text-white/70">Funoon Admin</p>
+            <h1 className="text-3xl font-bold">Control Center</h1>
+            <p className="mt-2 text-white/80">
+              Monitor system activity, manage registrations, and stay on top of approvals.
+            </p>
           </div>
+          <Button onClick={handleLogout} variant="secondary" className="self-start bg-white/20 text-white hover:bg-white/30">
+            Logout
+          </Button>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-8">
-        <Tabs defaultValue="programs" className="w-full">
-          <TabsList className="grid w-full grid-cols-6">
-            <TabsTrigger value="programs">Programs</TabsTrigger>
-            <TabsTrigger value="students">Students</TabsTrigger>
-            <TabsTrigger value="jury">Jury</TabsTrigger>
-            <TabsTrigger value="assignments">Assignments</TabsTrigger>
-            <TabsTrigger value="results">Results</TabsTrigger>
-            <TabsTrigger value="approval">Approval</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="programs" className="mt-6">
-            <ProgramManagement />
-          </TabsContent>
-
-          <TabsContent value="students" className="mt-6">
-            <StudentManagement />
-          </TabsContent>
-
-          <TabsContent value="jury" className="mt-6">
-            <JuryManagement />
-          </TabsContent>
-
-          <TabsContent value="assignments" className="mt-6">
-            <JuryAssignment />
-          </TabsContent>
-
-          <TabsContent value="results" className="mt-6">
-            <ResultEntry />
-          </TabsContent>
-
-          <TabsContent value="approval" className="mt-6">
-            <ResultApproval />
-          </TabsContent>
-        </Tabs>
+      <div>
+        <div className="mb-4 flex items-center gap-2 text-sm uppercase tracking-widest text-slate-500">
+          <LayoutDashboard className="h-4 w-4" />
+          Quick Actions
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {quickLinks.map((link) => {
+            const Icon = link.icon
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="group rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="rounded-2xl bg-slate-100 p-3 text-slate-800">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-lg font-semibold text-slate-900 group-hover:text-indigo-600">{link.title}</p>
+                    <p className="text-sm text-slate-500">{link.description}</p>
+                  </div>
+                </div>
+              </Link>
+            )
+          })}
+        </div>
       </div>
     </div>
   )

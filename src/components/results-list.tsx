@@ -1,9 +1,9 @@
 'use client'
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useState, useMemo } from 'react'
-import { Trophy } from 'lucide-react'
+import { ResultProgramCard } from '@/components/result-program-card'
+import { Card, CardContent } from '@/components/ui/card'
 
 interface Result {
   id: string
@@ -16,36 +16,83 @@ interface Result {
   chestNumber?: string
   score: number
   grade?: string
+  team?: string
 }
 
-export function ResultsList({ initialResults }: { initialResults: Result[] }) {
+interface ProgramInfo {
+  programName: string
+  stageOrNonStage?: string
+}
+
+interface GroupedResult {
+  programName: string
+  section: string
+  category?: string
+  stageOrNonStage?: string
+  results: {
+    first?: Result
+    second?: Result
+    third?: Result
+  }
+}
+
+interface Team {
+  id: string
+  name: string
+}
+
+export function ResultsList({ initialResults, programs, teams }: { 
+  initialResults: Result[]
+  programs?: ProgramInfo[]
+  teams?: Team[]
+}) {
   const [searchQuery, setSearchQuery] = useState('')
 
+  // Group results by program name
+  const groupedResults = useMemo(() => {
+    const grouped: Record<string, GroupedResult> = {}
+
+    initialResults.forEach((result) => {
+      if (!grouped[result.programName]) {
+        const program = programs?.find(p => p.programName === result.programName)
+        grouped[result.programName] = {
+          programName: result.programName,
+          section: result.section,
+          category: result.category,
+          stageOrNonStage: program?.stageOrNonStage,
+          results: {}
+        }
+      }
+
+      if (result.position === 1) {
+        grouped[result.programName].results.first = result
+      } else if (result.position === 2) {
+        grouped[result.programName].results.second = result
+      } else if (result.position === 3) {
+        grouped[result.programName].results.third = result
+      }
+    })
+
+    return Object.values(grouped)
+  }, [initialResults, programs])
+
   const filteredResults = useMemo(() => {
-    if (!searchQuery) return initialResults
+    if (!searchQuery) return groupedResults
     
     const query = searchQuery.toLowerCase()
-    return initialResults.filter(result => 
-      result.programName?.toLowerCase().includes(query) ||
-      result.studentName?.toLowerCase().includes(query) ||
-      result.chestNumber?.toLowerCase().includes(query) ||
-      result.students?.some(s => s.toLowerCase().includes(query))
+    return groupedResults.filter(group => 
+      group.programName?.toLowerCase().includes(query) ||
+      group.results.first?.studentName?.toLowerCase().includes(query) ||
+      group.results.first?.chestNumber?.toLowerCase().includes(query) ||
+      group.results.first?.students?.some(s => s.toLowerCase().includes(query)) ||
+      group.results.second?.studentName?.toLowerCase().includes(query) ||
+      group.results.second?.chestNumber?.toLowerCase().includes(query) ||
+      group.results.second?.students?.some(s => s.toLowerCase().includes(query)) ||
+      group.results.third?.studentName?.toLowerCase().includes(query) ||
+      group.results.third?.chestNumber?.toLowerCase().includes(query) ||
+      group.results.third?.students?.some(s => s.toLowerCase().includes(query))
     )
-  }, [initialResults, searchQuery])
-
-  const getPositionBadge = (position: number) => {
-    const colors = {
-      1: 'bg-yellow-500 text-white',
-      2: 'bg-gray-400 text-white',
-      3: 'bg-amber-600 text-white'
-    }
-    return colors[position as keyof typeof colors] || 'bg-gray-200'
-  }
-
-  const getPositionText = (position: number) => {
-    const texts = { 1: '1st', 2: '2nd', 3: '3rd' }
-    return texts[position as keyof typeof texts] || `${position}th`
-  }
+  }, [groupedResults, searchQuery])
 
   return (
     <div>
@@ -65,61 +112,20 @@ export function ResultsList({ initialResults }: { initialResults: Result[] }) {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredResults.map((result) => (
-            <Card key={result.id}>
-              <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <CardTitle className="text-lg">{result.programName}</CardTitle>
-                    <CardDescription>
-                      {result.section} {result.category && `- ${result.category}`}
-                    </CardDescription>
-                  </div>
-                  <div className={`px-3 py-1 rounded-full text-sm font-bold ${getPositionBadge(result.position)}`}>
-                    {getPositionText(result.position)}
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  {result.students && result.students.length > 0 ? (
-                    <div>
-                      <p className="text-sm font-semibold mb-1">Participants:</p>
-                      <ul className="text-sm text-gray-600">
-                        {result.students.map((student, idx) => (
-                          <li key={idx}>• {student}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : (
-                    <div>
-                      <p className="text-sm font-semibold">Student:</p>
-                      <p className="text-sm text-gray-600">{result.studentName}</p>
-                      {result.chestNumber && (
-                        <p className="text-xs text-gray-500">Chest: {result.chestNumber}</p>
-                      )}
-                    </div>
-                  )}
-                  {result.grade && (
-                    <div>
-                      <p className="text-sm font-semibold">Grade:</p>
-                      <p className="text-sm text-gray-600">{result.grade}</p>
-                    </div>
-                  )}
-                  <div className="pt-2 border-t">
-                    <div className="flex items-center gap-2">
-                      <Trophy className="w-4 h-4 text-yellow-500" />
-                      <span className="text-lg font-bold">Score: {result.score}</span>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+        <div className="grid grid-cols-1 gap-6">
+          {filteredResults.map((group) => (
+            <ResultProgramCard
+              key={group.programName}
+              programName={group.programName}
+              section={group.section}
+              category={group.category}
+              stageOrNonStage={group.stageOrNonStage}
+              results={group.results}
+              teams={teams}
+            />
           ))}
         </div>
       )}
     </div>
   )
 }
-

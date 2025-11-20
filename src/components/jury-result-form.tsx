@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { getStudents } from '@/app/actions/students'
 import { addResult } from '@/app/actions/results'
+import { getRegisteredStudentsForProgram } from '@/app/actions/program-registration'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -16,43 +17,56 @@ export function JuryResultForm({ program, onClose, onSuccess }: {
   onSuccess: () => void
 }) {
   const [students, setStudents] = useState<any[]>([])
+  const [registeredStudents, setRegisteredStudents] = useState<any[]>([])
   const [searchQueries, setSearchQueries] = useState({
     first: '',
     second: '',
     third: ''
   })
   const [winners, setWinners] = useState({
-    first: { studentName: '', chestNumber: '', students: [] as string[], grade: 'No Grade' },
-    second: { studentName: '', chestNumber: '', students: [] as string[], grade: 'No Grade' },
-    third: { studentName: '', chestNumber: '', students: [] as string[], grade: 'No Grade' }
+    first: { studentName: '', chestNumber: '', students: [] as string[], grade: 'No Grade', team: '' },
+    second: { studentName: '', chestNumber: '', students: [] as string[], grade: 'No Grade', team: '' },
+    third: { studentName: '', chestNumber: '', students: [] as string[], grade: 'No Grade', team: '' }
   })
 
   useEffect(() => {
     loadStudents()
-  }, [])
+  }, [program])
 
   const loadStudents = async () => {
-    const data = await getStudents()
-    setStudents(data)
+    const [allStudents, registrations] = await Promise.all([
+      getStudents(),
+      getRegisteredStudentsForProgram(program.programName)
+    ])
+    setStudents(allStudents)
+    
+    // Filter to only show registered students
+    const registeredChests = registrations.map(r => r.studentChest)
+    const eligibleStudents = allStudents.filter(s => registeredChests.includes(s.chestNumber))
+    setRegisteredStudents(eligibleStudents)
   }
 
   const getFilteredStudents = (position: 'first' | 'second' | 'third') => {
     const query = searchQueries[position]
-    return students.filter(s =>
+    // Only show students who are registered for this program
+    const eligibleStudents = registeredStudents.length > 0 ? registeredStudents : students
+    return eligibleStudents.filter(s =>
       s.name?.toLowerCase().includes(query.toLowerCase()) ||
       s.chestNumber?.toLowerCase().includes(query.toLowerCase())
     )
   }
 
   const handleStudentSelect = (position: 'first' | 'second' | 'third', studentId: string) => {
-    const student = students.find(s => s.id === studentId)
+    const eligibleStudents = registeredStudents.length > 0 ? registeredStudents : students
+    const student = eligibleStudents.find(s => s.id === studentId)
     if (student) {
       setWinners({
         ...winners,
         [position]: {
           ...winners[position],
           studentName: student.name,
-          chestNumber: student.chestNumber
+          chestNumber: student.chestNumber,
+          team: student.team || ''
         }
       })
       setSearchQueries({ ...searchQueries, [position]: '' })
@@ -90,6 +104,7 @@ export function JuryResultForm({ program, onClose, onSuccess }: {
             studentName: data.studentName,
             chestNumber: data.chestNumber,
             grade: data.grade || 'No Grade',
+            team: data.team || '',
             status: 'pending'
           })
         }

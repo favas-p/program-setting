@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { getPrograms } from '@/app/actions/programs'
 import { getStudents } from '@/app/actions/students'
 import { addResult } from '@/app/actions/results'
+import { getRegisteredStudentsForProgram } from '@/app/actions/program-registration'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -15,6 +16,7 @@ export function ResultEntry() {
   const [step, setStep] = useState(1)
   const [programs, setPrograms] = useState<any[]>([])
   const [students, setStudents] = useState<any[]>([])
+  const [registeredStudents, setRegisteredStudents] = useState<any[]>([])
   const [selectedProgram, setSelectedProgram] = useState<any>(null)
   const [searchQueries, setSearchQueries] = useState({
     first: '',
@@ -22,9 +24,9 @@ export function ResultEntry() {
     third: ''
   })
   const [winners, setWinners] = useState({
-    first: { studentName: '', chestNumber: '', students: [] as string[], grade: 'No Grade' },
-    second: { studentName: '', chestNumber: '', students: [] as string[], grade: 'No Grade' },
-    third: { studentName: '', chestNumber: '', students: [] as string[], grade: 'No Grade' }
+    first: { studentName: '', chestNumber: '', students: [] as string[], grade: 'No Grade', team: '' },
+    second: { studentName: '', chestNumber: '', students: [] as string[], grade: 'No Grade', team: '' },
+    third: { studentName: '', chestNumber: '', students: [] as string[], grade: 'No Grade', team: '' }
   })
 
   useEffect(() => {
@@ -40,9 +42,18 @@ export function ResultEntry() {
     setStudents(studentsData)
   }
 
-  const handleProgramSelect = (programId: string) => {
+  const handleProgramSelect = async (programId: string) => {
     const program = programs.find(p => p.id === programId)
     setSelectedProgram(program)
+    
+    // Load registered students for this program
+    if (program) {
+      const registrations = await getRegisteredStudentsForProgram(program.programName)
+      const registeredChests = registrations.map(r => r.studentChest)
+      const eligibleStudents = students.filter(s => registeredChests.includes(s.chestNumber))
+      setRegisteredStudents(eligibleStudents)
+    }
+    
     setStep(2)
   }
 
@@ -77,6 +88,7 @@ export function ResultEntry() {
             studentName: data.studentName,
             chestNumber: data.chestNumber,
             grade: data.grade || 'No Grade',
+            team: data.team || '',
             status: 'approved'
           })
         }
@@ -87,30 +99,34 @@ export function ResultEntry() {
     setStep(1)
     setSelectedProgram(null)
     setWinners({
-      first: { studentName: '', chestNumber: '', students: [], grade: 'No Grade' },
-      second: { studentName: '', chestNumber: '', students: [], grade: 'No Grade' },
-      third: { studentName: '', chestNumber: '', students: [], grade: 'No Grade' }
+      first: { studentName: '', chestNumber: '', students: [], grade: 'No Grade', team: '' },
+      second: { studentName: '', chestNumber: '', students: [], grade: 'No Grade', team: '' },
+      third: { studentName: '', chestNumber: '', students: [], grade: 'No Grade', team: '' }
     })
     setSearchQueries({ first: '', second: '', third: '' })
   }
 
   const getFilteredStudents = (position: 'first' | 'second' | 'third') => {
     const query = searchQueries[position]
-    return students.filter(s =>
+    // Only show students who are registered for the selected program
+    const eligibleStudents = registeredStudents.length > 0 ? registeredStudents : students
+    return eligibleStudents.filter(s =>
       s.name?.toLowerCase().includes(query.toLowerCase()) ||
       s.chestNumber?.toLowerCase().includes(query.toLowerCase())
     )
   }
 
   const handleStudentSelect = (position: 'first' | 'second' | 'third', studentId: string) => {
-    const student = students.find(s => s.id === studentId)
+    const eligibleStudents = registeredStudents.length > 0 ? registeredStudents : students
+    const student = eligibleStudents.find(s => s.id === studentId)
     if (student) {
       setWinners({
         ...winners,
         [position]: {
           ...winners[position],
           studentName: student.name,
-          chestNumber: student.chestNumber
+          chestNumber: student.chestNumber,
+          team: student.team || ''
         }
       })
       setSearchQueries({ ...searchQueries, [position]: '' })
